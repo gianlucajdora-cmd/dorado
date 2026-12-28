@@ -1,5 +1,6 @@
 export type ErrorCode =
   | "BAD_REQUEST"
+  | "BLOCKED_ADDRESS"
   | "TIMEOUT"
   | "UNREACHABLE"
   | "UPSTREAM_BLOCKED"

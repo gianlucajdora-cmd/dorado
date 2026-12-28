@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { validateAddon } from "@/lib/api-client";
+import { HAS_SERVER } from "@/lib/browser";
 import { AppError } from "@/lib/errors";
 import { PLAYER_NAMES, playersFor, type PlayerId } from "@/lib/players";
 import { clearHistory, updateSettings, useHistory, useSettings } from "@/lib/storage";
@@ -35,8 +36,9 @@ export function SettingsView() {
           <PlaybackSection />
           <HistorySection />
           <p className="px-1 text-[13px] leading-relaxed text-dim">
-            Settings, history and your watch list stay on this device. This app has no server, so your add-on link and TMDB key
-            are only sent to the add-on and to TMDB.
+            Settings, history and your watch list stay on this device. {HAS_SERVER
+              ? "Your add-on link goes through this app's own server while a request is made, and is not stored there. Your TMDB key is only sent to TMDB."
+              : "This app has no server, so your add-on link and TMDB key are only sent to the add-on and to TMDB."}
           </p>
         </div>
       )}

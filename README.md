@@ -4,9 +4,22 @@ A dark, iPhone-first web app for browsing films and series and playing them thro
 
 Use it with content you have the right to watch.
 
-It is a static site with no server of its own. Every request goes straight from your browser to the metadata source or add-on.
+The same code runs in two ways:
+
+| | Vercel, or any Next.js host | GitHub Pages |
+| --- | --- | --- |
+| Server | Yes, for add-ons and subtitles | None. Your browser contacts them directly |
+| Add-ons that refuse web pages, or only offer `http://` | Work | Do not work |
+
+Titles, search and details come straight from the metadata source in both.
 
 ## Put it online
+
+### Vercel
+
+Import the repository at <https://vercel.com/new> and deploy it. No settings are needed. Every push to `main` deploys again.
+
+### GitHub Pages
 
 Every push to `main` runs `.github/workflows/deploy.yml`, which tests the app, builds it and publishes it to GitHub Pages. Turn this on once in the repository's **Settings > Pages** by setting the source to **GitHub Actions**. On a free GitHub plan the repository has to be public.
 
@@ -29,7 +42,9 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:3000>. `npm test` runs the unit tests, and `npm run build` writes the finished site to `out/`. Set `BASE_PATH=/folder` when building for a site that is served from a folder.
+Open <http://localhost:3000>. `npm test` runs the unit tests, and `npm run build` then `npm start` runs the finished app. `npm run build:static` writes the version without a server to `out/`. Set `BASE_PATH=/folder` when that site is served from a folder.
+
+To use add-ons on your own network, such as `http://192.168.1.10:7000`, copy `.env.example` to `.env.local` and set `ALLOW_PRIVATE_ADDONS=1`. Never set this on a server that is reachable from the internet.
 
 ## What plays where on iPhone
 
@@ -61,10 +76,13 @@ src/
     watchlist/            Titles saved for later, and titles rated
     settings/             Add-on, TMDB key, playback, history
     manifest.ts           Home Screen app manifest
+    api/                  Add-on, stream and subtitle requests. Files are named route.server.ts
+                          so that the static build leaves them out
   components/             Screens and UI
   lib/
     api-client.ts         Everything the screens ask for: titles, add-on, streams, subtitles
-    sources/              Outbound requests, Cinemeta, TMDB
+    sources/              Requests from the browser, Cinemeta, TMDB
+    server/               Requests from the server, with address checks
     parse-stream.ts       Reads quality, size, codecs and so on from stream text
     players.ts            Links that open other apps
     browser.ts            Site folder, address bar and icon paths
@@ -85,7 +103,7 @@ Each rating is saved in localStorage under `marquee.ratings` as a `RatingEntry` 
 
 "Movies for you" and "Series for you" on Home come from those ratings (`src/lib/recommend.ts`). 4 and 5 stars raise a title's genres, 1 and 2 lower them, and 3 changes nothing. Ratings of the other type count half. The app loads popular titles from your three best-liked genres, then keeps those that match your taste overall and orders them by genre match and public rating. Titles you have rated or saved are left out. All of this happens on your device.
 
-## Limits of having no server
+## Limits of the GitHub Pages version
 
 - The add-on, subtitle host and metadata source must all accept requests from web pages (CORS). The Stremio protocol requires this of add-ons, but subtitle hosts may not. When a subtitle file is refused, download it and use **Load file** in the player.
 - GitHub Pages is a secure site, so add-on links must start with `https://`.
@@ -93,6 +111,6 @@ Each rating is saved in localStorage under `marquee.ratings` as a `RatingEntry` 
 ## Privacy
 
 - Your add-on link, TMDB key, history, watch list and ratings are kept in localStorage on your device.
-- The add-on link is only used to contact the add-on, and the TMDB key is only sent to TMDB.
+- With a server, the add-on link passes through it for each request and is not stored. The TMDB key is only sent to TMDB.
 - The title's IMDb id is sent to OpenSubtitles when you open the player. Turn this off in Settings.
 - Links from debrid add-ons can contain your credentials. Treat "Copy URL" output as private.

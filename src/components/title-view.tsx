@@ -15,7 +15,8 @@ import { Icon } from "./icons";
 import { titleHref } from "./poster-row";
 import { RatingPanel } from "./rating-panel";
 import { StreamList } from "./stream-list";
-import { BackButton, Button, buttonStyles, ErrorNotice, Notice } from "./ui";
+import { TitleBar } from "./title-bar";
+import { Button, buttonStyles, ErrorNotice, Notice } from "./ui";
 
 interface Props {
   type: ContentType;
@@ -52,7 +53,7 @@ function TitleView({ type, id, selected }: Props) {
 
   return (
     <>
-      <BackButton className="fixed top-[calc(0.5rem+env(safe-area-inset-top))] left-[max(0.75rem,env(safe-area-inset-left))] z-20" />
+      <TitleBar title={detail.data?.title} />
       {detail.error && (
         <div className="gutter pt-[calc(4.5rem+env(safe-area-inset-top))]">
           <ErrorNotice title="This title could not be loaded" error={detail.error} onRetry={detail.retry} />

@@ -1,6 +1,9 @@
 /** The folder the site is served from, such as "/dorado" on GitHub Pages. Empty at the top of a domain. */
 export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
+/** False on GitHub Pages, where the browser has to contact add-ons and subtitle hosts itself. */
+export const HAS_SERVER = process.env.NEXT_PUBLIC_HAS_SERVER === "1";
+
 export function canGoBack(): boolean {
   return window.history.length > 1;
 }
