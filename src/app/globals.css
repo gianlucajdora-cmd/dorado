@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "DM Serif Display";
+  src: url("./fonts/dm-serif-display-latin-ext-400-normal.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+D, U+20, U+A0, U+100-107, U+10C-113, U+116-11B, U+11E-11F, U+122-123, U+12A-12B, U+12E-130, U+136-137, U+139-148, U+14C-14D, U+150-151, U+154-15B, U+15E-165, U+16A-16B, U+16E-173, U+178-17E, U+218-21B, U+2C7, U+2DD, U+300-301, U+303-304, U+308, U+2020, U+20BD;
+}
+
+@font-face {
+  font-family: "DM Serif Display";
+  src: url("./fonts/dm-serif-display-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+
+@theme {
+  --color-ink: #160a1b;
+  --color-panel: #28152f;
+  --color-raised: #37203f;
+  --color-line: #472a52;
+  --color-text: #fbf0fa;
+  --color-dim: #bba3c2;
+  --color-lamp: #f6b73c;
+  --color-lamp-ink: #241203;
+  --color-good: #7fd6a4;
+  --color-bad: #ff8f80;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  --font-display: "DM Serif Display", Georgia, serif;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+
+  /* Safari zooms the page when a focused field is smaller than 16px. */
+  input,
+  select {
+    font-size: 16px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-lamp);
+    outline-offset: 2px;
+  }
+}
+
+@utility gutter {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility skeleton {
+  background: var(--color-panel);
+  animation: breathe 1.6s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    background: var(--color-raised);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.plyr {
+  --plyr-color-main: var(--color-lamp);
+  --plyr-video-control-color-hover: var(--color-lamp-ink);
+  --plyr-font-family: var(--font-sans);
+}

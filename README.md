@@ -1,1 +1,98 @@
-# dorado
+# Dorado
+
+A dark, iPhone-first web app for browsing films and series and playing them through your own Stremio-protocol add-on. It does not use the Stremio client, and it ships with no add-on or sources of its own.
+
+Use it with content you have the right to watch.
+
+It is a static site with no server of its own. Every request goes straight from your browser to the metadata source or add-on.
+
+## Put it online
+
+Every push to `main` runs `.github/workflows/deploy.yml`, which tests the app, builds it and publishes it to GitHub Pages. Turn this on once in the repository's **Settings > Pages** by setting the source to **GitHub Actions**. On a free GitHub plan the repository has to be public.
+
+## Use it on your iPhone
+
+1. Open the site in Safari.
+2. Tap Share, then **Add to Home Screen**. Leave **Open as Web App** on.
+3. Open Dorado from the Home Screen, go to **Settings**, and paste your add-on's `manifest.json` link. Do this in the Home Screen app, because it does not share saved settings with Safari.
+
+The app has no login. Other visitors cannot see your settings, which stay on your phone, but anyone with the address can use the app with an add-on of their own.
+
+**Never commit an add-on link or API key.** Links from debrid add-ons contain your credentials.
+
+## Run it on a computer
+
+You need Node.js 22.19 or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+Open <http://localhost:3000>. `npm test` runs the unit tests, and `npm run build` writes the finished site to `out/`. Set `BASE_PATH=/folder` when building for a site that is served from a folder.
+
+## What plays where on iPhone
+
+| File | In the app | In VLC, Infuse or Outplayer |
+| --- | --- | --- |
+| MP4 or MOV with H.264 or HEVC, and AAC, AC-3 or E-AC-3 | Yes | Yes |
+| HLS (`.m3u8`) | Yes | Yes |
+| MKV, AVI | No | Yes |
+| DTS or TrueHD audio | No | Depends on the app |
+| Torrent (`infoHash` only) | No | No. Use a debrid-configured link or a torrent app |
+
+Many add-on results are MKV, so expect to use a player app often. `mpv://` is offered on computers only, because mpv has no iPhone app that opens those links. On a computer it needs a URL handler installed. Outplayer takes its place on iPhone.
+
+iPhone and iPad use Safari's own video controls, for AirPlay, Picture in Picture and full-screen subtitles. Other browsers get Plyr, with hls.js for HLS.
+
+## Folder structure
+
+```
+src/
+  types/
+    stremio.ts            Manifest, stream and subtitle types, plus the parsed stream
+    media.ts              Titles, episodes, playback session, history, ratings
+  app/
+    page.tsx              Home
+    browse/               Genres and sorting
+    search/               Search
+    title/                Detail page, seasons, episodes and streams
+    watch/                Player
+    watchlist/            Titles saved for later, and titles rated
+    settings/             Add-on, TMDB key, playback, history
+    manifest.ts           Home Screen app manifest
+  components/             Screens and UI
+  lib/
+    api-client.ts         Everything the screens ask for: titles, add-on, streams, subtitles
+    sources/              Outbound requests, Cinemeta, TMDB
+    parse-stream.ts       Reads quality, size, codecs and so on from stream text
+    players.ts            Links that open other apps
+    browser.ts            Site folder, address bar and icon paths
+    genres.ts, sort.ts    Genre lists and sort orders
+    recommend.ts          Picks for you, from ratings and genres
+    subtitles.ts          SRT to WebVTT
+    storage.ts            Settings, history, watch list and ratings in localStorage
+tests/                    Unit tests (npm test)
+```
+
+## Sorting
+
+Browse loads more titles as you scroll, until the source runs out. Cinemeta only orders titles by popularity. For any other order the app takes the 500 most popular titles for that type and genre, sorts those, and says how many it sorted. With a TMDB key, TMDB sorts its whole catalogue. Its "Highest rated" list needs at least 300 votes per title.
+
+## Ratings and picks
+
+Each rating is saved in localStorage under `marquee.ratings` as a `RatingEntry` (`src/types/media.ts`): the title, 1 to 5 stars and its genres.
+
+"Movies for you" and "Series for you" on Home come from those ratings (`src/lib/recommend.ts`). 4 and 5 stars raise a title's genres, 1 and 2 lower them, and 3 changes nothing. Ratings of the other type count half. The app loads popular titles from your three best-liked genres, then keeps those that match your taste overall and orders them by genre match and public rating. Titles you have rated or saved are left out. All of this happens on your device.
+
+## Limits of having no server
+
+- The add-on, subtitle host and metadata source must all accept requests from web pages (CORS). The Stremio protocol requires this of add-ons, but subtitle hosts may not. When a subtitle file is refused, download it and use **Load file** in the player.
+- GitHub Pages is a secure site, so add-on links must start with `https://`.
+
+## Privacy
+
+- Your add-on link, TMDB key, history, watch list and ratings are kept in localStorage on your device.
+- The add-on link is only used to contact the add-on, and the TMDB key is only sent to TMDB.
+- The title's IMDb id is sent to OpenSubtitles when you open the player. Turn this off in Settings.
+- Links from debrid add-ons can contain your credentials. Treat "Copy URL" output as private.
