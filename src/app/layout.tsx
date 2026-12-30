@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { ExpireVideos } from "@/components/expire-videos";
 import { TabBar } from "@/components/tab-bar";
 import "./globals.css";
 
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="bg-ink font-sans text-text antialiased">
         <main className="mx-auto max-w-6xl pb-[calc(6rem+env(safe-area-inset-bottom))]">{children}</main>
         <TabBar />
+        <ExpireVideos />
       </body>
     </html>
   );

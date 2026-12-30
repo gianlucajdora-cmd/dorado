@@ -9,6 +9,7 @@ const TABS = [
   { href: "/browse", label: "Browse", icon: "browse" },
   { href: "/search", label: "Search", icon: "search" },
   { href: "/watchlist", label: "Watch list", icon: "bookmark" },
+  { href: "/library", label: "My videos", icon: "library" },
   { href: "/settings", label: "Settings", icon: "settings" },
 ] as const;
 

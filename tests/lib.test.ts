@@ -10,6 +10,7 @@ import { isPrivateAddress } from "@/lib/server/address";
 import { decodeSubtitle, toWebVtt } from "@/lib/subtitles";
 import { sortItems } from "@/lib/sort";
 import { genresToSearch, hasTaste, recommend, tasteFor } from "@/lib/recommend";
+import { canReach, isPlayable, readMagnet, timeLeft } from "@/lib/web-torrent-link";
 import type { MediaItem, RatingEntry } from "@/types/media";
 
 describe("add-on URLs", () => {
@@ -275,5 +276,34 @@ describe("title links", () => {
   it("puts the type, id and episode in the query", () => {
     expect(titleHref({ type: "movie", id: "tmdb:1" })).toBe("/title?type=movie&id=tmdb%3A1");
     expect(titleHref({ type: "series", id: "tt1" }, { season: 0, episode: 2 })).toBe("/title?type=series&id=tt1&s=0&e=2");
+  });
+});
+
+describe("My videos", () => {
+  const hash = "0123456789abcdef0123456789abcdef01234567";
+
+  it("reads magnet links and spots ones a browser cannot reach", () => {
+    expect(readMagnet(` magnet:?xt=urn:btih:${hash}&dn=My+film&tr=wss%3A%2F%2Ft.example `)).toEqual({ hash, name: "My film", reachable: true });
+    expect(readMagnet(`magnet:?xt=urn:btih:${hash}&tr=udp%3A%2F%2Ft.example%3A80`)?.reachable).toBe(false);
+    expect(readMagnet(`magnet:?xt=urn:btih:${hash}&ws=https%3A%2F%2Ft.example%2Ff.mp4`)?.reachable).toBe(true);
+    expect(readMagnet("https://t.example/file.torrent")).toBeNull();
+    expect(readMagnet("magnet:?xt=urn:btmh:1220abcd")).toBeNull();
+  });
+
+  it("turns a base32 hash into hex", () => {
+    expect(readMagnet("magnet:?xt=urn:btih:AERUKZ4JVPG66AJDIVTYTK6N54ASGRLH")?.hash).toBe(hash);
+  });
+
+  it("knows what a browser can reach and play", () => {
+    expect(canReach(["udp://t.example", "wss://t.example"], [])).toBe(true);
+    expect(canReach(["https://t.example/announce"], ["http://t.example/f"])).toBe(false);
+    expect(isPlayable("a.MP4")).toBe(true);
+    expect(isPlayable("a.mkv")).toBe(false);
+  });
+
+  it("counts down to deletion", () => {
+    expect(timeLeft(12 * 3_600_000, 0)).toBe("12 hr 0 min");
+    expect(timeLeft(90_000, 0)).toBe("2 min");
+    expect(timeLeft(0, 5)).toBe("0 min");
   });
 });
