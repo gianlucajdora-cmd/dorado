@@ -54,11 +54,24 @@ To use add-ons on your own network, such as `http://192.168.1.10:7000`, copy `.e
 | HLS (`.m3u8`) | Yes | Yes |
 | MKV, AVI | No | Yes |
 | DTS or TrueHD audio | No | Depends on the app |
-| Torrent (`infoHash` only) | No | No. Use a debrid-configured link or a torrent app |
+| Torrent (`infoHash` only) from an add-on | No | No. Use a debrid-configured link or a torrent app |
 
 Many add-on results are MKV, so expect to use a player app often. `mpv://` is offered on computers only, because mpv has no iPhone app that opens those links. On a computer it needs a URL handler installed. Outplayer takes its place on iPhone.
 
 iPhone and iPad use Safari's own video controls, for AirPlay, Picture in Picture and full-screen subtitles. Other browsers get Plyr, with hls.js for HLS.
+
+## My videos
+
+Downloads and plays torrents of videos you own, inside the browser. Add a magnet link or a `.torrent` file. It is separate from add-ons, and nothing passes through a server.
+
+- **Needs iOS 26 or newer** and an `https://` address. Vercel and GitHub Pages both have one.
+- **The torrent must be reachable from a web page.** Browsers cannot open ordinary BitTorrent connections. The torrent needs a `wss://` tracker with someone sharing it from a WebRTC client such as WebTorrent, or an `https://` web seed. Dorado says so if it has neither.
+- **Use MP4 or MOV** with H.264 or HEVC video. iPhone cannot play MKV here.
+- **Videos are deleted 12 hours after you add them** (`KEEP_MS` in `src/lib/web-torrent-link.ts`). A web app cannot run while it is closed, so if Dorado is closed at that moment they are deleted the next time any page of it opens.
+- Keep Dorado open while downloading. iPhone pauses it in the background, and it carries on when you return.
+- While Dorado is open, your device shares pieces with others on the same torrent, and they can see its IP address.
+
+The engine in `public/vendor/webtorrent` and `public/torrent-sw.js` is [WebTorrent](https://github.com/webtorrent/webtorrent) 3.0.21 (MIT licence), copied from its `dist` folder.
 
 ## Folder structure
 
@@ -74,6 +87,7 @@ src/
     title/                Detail page, seasons, episodes and streams
     watch/                Player
     watchlist/            Titles saved for later, and titles rated
+    library/              My videos, downloaded to this device
     settings/             Add-on, TMDB key, playback, history
     manifest.ts           Home Screen app manifest
     api/                  Add-on, stream and subtitle requests. Files are named route.server.ts
@@ -89,6 +103,8 @@ src/
     genres.ts, sort.ts    Genre lists and sort orders
     recommend.ts          Picks for you, from ratings and genres
     subtitles.ts          SRT to WebVTT
+    device-torrents.ts    My videos: downloading, streaming and deleting
+    web-torrent-link.ts   Magnet links, and what a browser can reach and play
     storage.ts            Settings, history, watch list and ratings in localStorage
 tests/                    Unit tests (npm test)
 ```
